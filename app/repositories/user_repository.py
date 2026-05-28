@@ -27,7 +27,7 @@ async def create_user(db: aiosqlite.Connection, email: str, password_hash: str, 
     VALUES (?, ?, ?)"""
 
     async with db.execute(query, (email, password_hash, created_at)) as cursor:
-        db.commit()
+        await db.commit()
         user_id = cursor.lastrowid
     
     return {

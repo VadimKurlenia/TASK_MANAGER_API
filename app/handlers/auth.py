@@ -1,6 +1,8 @@
 from aiohttp import web
+
 from app.schemas.auth import validate_register_data, validate_login_data
 from app.services.auth_service import register_user, authenticate_user
+from app.utils.security import create_access_token
 
 async def register(request: web.Request) -> web.Response:
     data = await request.json()
@@ -18,4 +20,5 @@ async def login(request: web.Request) -> web.Response:
     db = request.app["db"]
     user = await authenticate_user(db=db, email=validated_data["email"], password=validated_data["password"])
 
-    return web.json_response({"message": "Login successful", "user_id": user["id"]})
+    access_token = create_access_token(user_id=user["id"])
+    return web.json_response({"access_token": access_token, "token_type": "bearer"})
