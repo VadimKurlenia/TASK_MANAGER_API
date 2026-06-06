@@ -1,0 +1,20 @@
+import aiosqlite
+
+from app.utils.date_utils import utc_now_to_iso
+from app.repositories import task_repository
+
+async def create_task(db: aiosqlite.Connection, user_id: int, data: dict) -> dict:
+    created_at = utc_now_to_iso()
+
+    task_data = {
+        "user_id": user_id,
+        **data,
+        "created_at": created_at,
+        "updated_at": created_at
+    }
+
+    task = await task_repository.create_task(db=db, task_data=task_data)
+    return task
+
+async def get_user_tasks(db: aiosqlite.Connection, user_id: int, limit: int = 20, offset: int = 0) -> list[dict]:
+    return await task_repository.get_tasks_by_user_id(db=db, user_id=user_id, limit=limit, offset=offset)

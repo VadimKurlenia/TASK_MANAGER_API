@@ -1,0 +1,23 @@
+from aiohttp import web
+from app.schemas.task import validate_create_task_data
+from app.services import task_service
+
+async def create_task(request: web.Request) -> web.Response:
+    data = await request.json()
+    validated_data = validate_create_task_data(data=data)
+
+    user = request["user"]
+    db = request.app["db"]
+
+    task = await task_service.create_task(db=db, user_id=user["id"], data=validated_data)
+    return web.json_response(task, status=201)
+
+async def get_user_tasks(request: web.Request) -> web.Response:
+    db = request.app["db"]
+    user = request["user"]
+
+    limit = int(request.query.get("limit", 20))
+    offset = int(request.query.get("offset", 0))
+
+    tasks = await task_service.get_user_tasks(db=db, user_id=user["id"], limit=limit, offset=offset)
+    return web.json_response({"tasks": tasks})
