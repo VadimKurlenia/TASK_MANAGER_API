@@ -13,8 +13,26 @@ async def create_task(db: aiosqlite.Connection, task_data: dict):
         **task_data
     }
 
-async def update_task(db: aiosqlite.Connection, task_id: int, updated_data: dict) -> None:
-    pass
+async def update_task(db: aiosqlite.Connection, task_id: int, user_id: int, update_data: dict) -> None:
+    set_clauses = []
+    values = []
+
+    for key, value in update_data.items():
+        set_clauses.append(f"{key} = ?")
+        values.append(value)
+    
+    values.extend([task_id, user_id])
+
+    query = """UPDATE tasks
+    SET {', '.join(set_clauses)}
+    WHERE id = ? AND user_id = ?
+    RETURNING id, user_id, title, status, priority, deadline, created_at, updated_at"""
+
+    async with db.execute(query, values) as cursor:
+        await db.commit() 
+        row = await cursor.fetchone()
+
+    return dict(row) if row else None
 
 async def get_tasks_by_user_id(db: aiosqlite.Connection, user_id: int, limit: int = 20, offset: int = 0) -> list[dict]:
     query = """SELECT id, user_id, title, description, status, priority, deadline, created_at, updated_at
@@ -27,11 +45,3 @@ async def get_tasks_by_user_id(db: aiosqlite.Connection, user_id: int, limit: in
         rows = await cursor.fetchall()
     
     return [dict(row) for row in rows]
-
-async def get_task_by_id_and_user(db: aiosqlite.Connection, task_id: int, user_id: int) -> dict | None:
-    query = """SELECT * FROM tasks WHERE id = ? AND user_id = ?"""
-
-    async with db.execute(query, (task_id, user_id)) as cursor:
-        row = await cursor.fetchone()
-
-    return dict(row) if row else None

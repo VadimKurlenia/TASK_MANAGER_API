@@ -1,5 +1,5 @@
 from aiohttp import web
-from app.schemas.task import validate_create_task_data
+from app.schemas.task import validate_create_task_data, validate_update_task_data
 from app.services import task_service
 
 async def create_task(request: web.Request) -> web.Response:
@@ -11,6 +11,18 @@ async def create_task(request: web.Request) -> web.Response:
 
     task = await task_service.create_task(db=db, user_id=user["id"], data=validated_data)
     return web.json_response(task, status=201)
+
+async def update_task(request: web.Request) -> web.Response:
+    task_id = int(request.match_info["task_id"])
+
+    data = await request.json()
+    validated_data = validate_update_task_data(data)
+
+    user = request["user"]
+    db = request.app["db"]
+
+    task = await task_service.update_task(db=db, user_id=user["id"], task_id=task_id, data=validated_data)
+    return web.json_response(task)
 
 async def get_user_tasks(request: web.Request) -> web.Response:
     db = request.app["db"]
