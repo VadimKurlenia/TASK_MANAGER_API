@@ -15,3 +15,4 @@ def setup_routes(app: web.Application) -> None:
 
     app.router.add_post("/tasks", tasks.create_task)
     app.router.add_patch("/tasks/{task_id:\d+}", tasks.update_task)
+    app.router.add_delete("/tasks/{task_id:\d+}", tasks.delete_task)

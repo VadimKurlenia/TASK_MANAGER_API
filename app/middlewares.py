@@ -1,4 +1,4 @@
-# import traceback
+import traceback
 
 from aiohttp import web
 from app.errors import AppError, UnauthorizedError
@@ -15,7 +15,7 @@ async def error_middleware(request: web.Request, handler):
     except AppError as error:
         return web.json_response({"error": error.message}, status=error.status_code)
     except Exception as error:
-        # traceback.print_exc()
+        traceback.print_exc()
         return web.json_response({"error": "Internal server error"}, status=500)
 
 @web.middleware

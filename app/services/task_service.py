@@ -26,5 +26,11 @@ async def update_task(db: aiosqlite.Connection, user_id: int, task_id: int, data
 
     return updated_task
 
-async def get_user_tasks(db: aiosqlite.Connection, user_id: int, limit: int = 20, offset: int = 0) -> list[dict]:
-    return await task_repository.get_tasks_by_user_id(db=db, user_id=user_id, limit=limit, offset=offset)
+async def delete_task(db: aiosqlite.Connection, user_id: int, task_id: int) -> None:
+    is_deleted = await task_repository.delete_task(db=db, task_id=task_id, user_id=user_id)
+
+    if not is_deleted:
+        raise NotFoundError("Task not found")
+
+async def get_user_tasks(db: aiosqlite.Connection, user_id: int, status: str | None = None, priority: str | None = None, limit: int = 20, offset: int = 0) -> list[dict]:
+    return await task_repository.get_tasks_by_user_id(db=db, user_id=user_id, status=status, priority=priority, limit=limit, offset=offset)
