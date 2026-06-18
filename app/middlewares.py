@@ -12,7 +12,7 @@ async def error_middleware(request: web.Request, handler):
         return await handler(request)
     except AppError as error:
         return web.json_response({"error": error.message}, status=error.status_code)
-    except:
+    except Exception as error:
         return web.json_response({"error": "Internal server error"}, status=500)
 
 @web.middleware
