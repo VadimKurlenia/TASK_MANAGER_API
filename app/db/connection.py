@@ -8,6 +8,7 @@ async def init_db(app: web.Application) -> None:
     db = await aiosqlite.connect(config.db_path)
     db.row_factory = aiosqlite.Row
 
+    await db.execute("PRAGMA foreign_keys = ON;")
     migrations_path = Path(__file__).parent / "migrations.sql"
     migrations_sql = migrations_path.read_text(encoding="utf-8")
 

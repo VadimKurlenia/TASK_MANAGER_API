@@ -50,3 +50,28 @@ async def get_user_tasks(request: web.Request) -> web.Response:
     
     tasks = await task_service.get_user_tasks(db=db, user_id=user["id"], status=status, priority=priority, limit=limit, offset=offset)
     return web.json_response({"tasks": tasks})
+
+async def attach_tag(request: web.Request) -> web.Response:
+    task_id = int(request.match_info["task_id"])
+    data = await request.json()
+
+    tag_id = data.get("tag_id")
+
+    if not tag_id or not isinstance(tag_id, int):
+        raise ValidationError("Tag's id is required and must be an integer")
+    
+    user = request["user"]
+    db = request.app["db"]
+
+    await task_service.attach_tag(db=db, task_id=task_id, tag_id=tag_id, user_id=user["id"])
+    return web.Response(status=204)
+
+async def detach_tag(request: web.Request) -> web.Response:
+    task_id = int(request.match_info["task_id"])
+    tag_id = int(request.match_info["tag_id"])
+
+    user = request["user"]
+    db = request.app["db"]
+
+    await task_service.detach_tag(db=db, task_id=task_id, tag_id=tag_id, user_id=user["id"])
+    return web.Response(status=204)

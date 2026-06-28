@@ -34,3 +34,15 @@ async def delete_task(db: aiosqlite.Connection, user_id: int, task_id: int) -> N
 
 async def get_user_tasks(db: aiosqlite.Connection, user_id: int, status: str | None = None, priority: str | None = None, limit: int = 20, offset: int = 0) -> list[dict]:
     return await task_repository.get_tasks_by_user_id(db=db, user_id=user_id, status=status, priority=priority, limit=limit, offset=offset)
+
+async def attach_tag(db: aiosqlite.Connection, task_id: int, tag_id: int, user_id: int) -> None:
+    success = await task_repository.attach_tag_to_task(db=db, task_id=task_id, tag_id=tag_id, user_id=user_id)
+
+    if not success:
+        raise NotFoundError("Task or tag not found, or they don't belong to you")
+    
+async def detach_tag(db: aiosqlite.Connection, task_id: int, tag_id: int, user_id: int) -> None:
+    success = await task_repository.detach_tag_from_task(db=db, task_id=task_id, tag_id=tag_id, user_id=user_id)
+
+    if not success:
+        raise NotFoundError("Tag is not attached to this task, or task not found")

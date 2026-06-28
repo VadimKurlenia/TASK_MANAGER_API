@@ -5,10 +5,13 @@ ALLOWED_STATUSES = {"todo", "in_progress", "done", "cancelled"}
 ALLOWED_PRIORITIES = {"low", "medium", "high", "urgent"}
 
 def check_title(title: str) -> str:
-    if not title or not isinstance(title, str):
-        raise ValidationError("Title must be a non-empty string")
+    if not isinstance(title, str):
+        raise ValidationError("Title must be string")
     
     title = title.strip()
+
+    if not title:
+        raise ValidationError("Title can not be empty or just spaces")
 
     if len(title) > 200:
         raise ValidationError("Title is too long")
